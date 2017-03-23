@@ -1,0 +1,11 @@
+Przykładowe zapytania zwracające:
+1.	Wszystkie państwa na danym kontynencie
+2.	Wymień wszystkich sąsiadów danego kraju
+3.	Wymień wszystkie kraje anglojęzyczne
+4.	Miasta powyżej 1 mln mieszkańców 
+5.	Kraje przez które przepływa dana rzeka
+6.	Zbiornik w którym dana rzeka kończy bieg
+7.	Średnia głębokość jezior danego kontynentu
+8.	Ilość jezior w krajach przez które przepływa najdłuższa rzeka
+9.	Kraje w porządku malejącym wg najwyższego szczytu
+10.	Państwa z ludnością powyżej 40 mln w porządku malejącym wg gęstości zaludnienia
