@@ -1,0 +1,17 @@
+Obiekty:
+•	Kontynenty
+•	Państwa
+•	Państwa_Granice
+•	Języki
+•	Miasta
+•	Zbiorniki_otwarte
+•	Jeziora
+•	Jeziora_Państwa
+•	Rzeki
+•	Rzeki_Państwa
+•	Rzeki_zbiorniki_otwarte
+•	Pustynie
+•	Pustynie_Państwa
+•	Masywy
+•	Masywy_Państwa
+
