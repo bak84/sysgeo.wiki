@@ -1,11 +1,82 @@
 Przykładowe zapytania zwracające:
+Zapytania zostały wygenerowane przy użyciu MySQL Workbench 6.3 CE
 1.	Wszystkie państwa na danym kontynencie
+
+SELECT p.nazwa, j.nazwa as kontynent
+FROM panstwa AS p LEFT JOIN 
+(
+	SELECT k.id AS kontynentId, k.nazwa, kp.id_kontynent, kp.id_panstwo 
+	FROM kontynenty as k LEFT JOIN kontynenty_panstwa AS kp ON k.id = kp.id_kontynent
+) AS j 
+	ON j.id_panstwo = p.id
+
 2.	Wymień wszystkich sąsiadów danego kraju
-3.	Wymień wszystkie kraje anglojęzyczne
-4.	Miasta powyżej 1 mln mieszkańców 
-5.	Kraje przez które przepływa dana rzeka
-6.	Zbiornik w którym dana rzeka kończy bieg
-7.	Średnia głębokość jezior danego kontynentu
+SELECT p.nazwa, 
+CASE 
+WHEN p.id = q.id_panstwo1 THEN (SELECT p1.nazwa FROM panstwa AS p1 WHERE p1.id = q.id_panstwo2) 
+  ELSE (SELECT p1.nazwa FROM panstwa AS p1 WHERE p1.id = q.id_panstwo1) END 
+AS graniczyZ
+FROM panstwa as p LEFT JOIN (SELECT pp.id_panstwo1, pp.id_panstwo2 
+	FROM panstwo_panstwo AS pp) AS q ON p.id = q.id_panstwo1 OR p.id = q.id_panstwo2
+WHERE p.id = 1
+
+3.	Wymień wszystkie kraje które mają minimum 2 sąsiadów
+
+SELECT p.nazwa, COUNT(
+CASE 
+	WHEN p.id = q.id_panstwo1 THEN (SELECT 1 FROM panstwa AS p1 WHERE p1.id = q.id_panstwo2) 
+    ELSE (SELECT 1 FROM panstwa AS p1 WHERE p1.id = q.id_panstwo1) END)
+AS liczbaSasiadow
+FROM panstwa as p LEFT JOIN (SELECT pp.id_panstwo1, pp.id_panstwo2 
+	FROM panstwo_panstwo AS pp) AS q ON p.id = q.id_panstwo1 OR p.id = q.id_panstwo2
+GROUP BY p.nazwa
+HAVING COUNT(
+CASE 
+	WHEN p.id = q.id_panstwo1 THEN (SELECT 1 FROM panstwa AS p1 WHERE p1.id = q.id_panstwo2) 
+    ELSE (SELECT 1 FROM panstwa AS p1 WHERE p1.id = q.id_panstwo1) END) >=2
+
+4.	Nazwa i liczba mieszkańców miast powyżej 1 mln mieszkańców 
+
+SELECT nazwa, ludnosc FROM miasta
+WHERE ludnosc > 1000000
+
+5.	Liczba ludności w miastach europy które sa stolicami
+
+SELECT sum(ludnosc) as liczbaLudnosci
+FROM miasta 
+WHERE id_panstwo IN (SELECT id_panstwo FROM kontynenty_panstwa WHERE id_kontynent = 1)
+	AND czystolica = 1
+
+6.	Kraje przez które przepływa najdłuższa rzeka
+
+SELECT zp.*, (
+	SELECT p.nazwa FROM panstwa AS p WHERE p.id = zp.id_panstwo
+    ) AS nazwaPanstwa
+FROM zbiorniki_panstwa AS zp LEFT JOIN
+(
+	SELECT z.id, z.nazwa FROM zbiorniki AS z INNER JOIN zbiorniki_miary AS m ON z.id = m.id_zbiornik
+	WHERE z.typ = 'rzeka' and m.id_miara = 1
+) AS q
+ON zp.id_zbiornik = q.id
+
+
+7.	Największy zbiornik na danym kontynencie
+
+SELECT k.nazwa AS kontynent, q.nazwa AS zbiornik, q.wartosc AS powierzchnia
+FROM kontynenty AS k LEFT JOIN 
+(
+SELECT z.id, z.nazwa, m.wartosc, zp.id_panstwo, kp.id_kontynent
+FROM zbiorniki AS z left JOIN zbiorniki_miary AS m 
+	ON z.id = m.id_zbiornik
+    LEFT JOIN zbiorniki_panstwa AS zp ON z.id = zp.id_panstwo
+    LEFT JOIN kontynenty_panstwa AS kp ON zp.id_panstwo = kp.id_panstwo
+WHERE m.id_miara = 3
+ORDER BY m.wartosc DESC
+LIMIT 1
+
+) AS q
+ON k.id = q.id_kontynent
+
 8.	Ilość jezior w krajach przez które przepływa najdłuższa rzeka
 9.	Kraje w porządku malejącym wg najwyższego szczytu
 10.	Państwa z ludnością powyżej 40 mln w porządku malejącym wg gęstości zaludnienia
